@@ -1,0 +1,254 @@
+{
+  "name": "Generate AI Videos with Kling 4.0, Hailuo, Vidu & Wan (Velyx API)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🎬 Unified AI Video Generator (Velyx API)\n\nGenerate cinema-grade AI videos using **Kling 4.0, Hailuo, Vidu, or Wan** through one endpoint with automatic failover and permanent Cloudflare R2 URLs.\n\n### Quick Setup (2 mins)\n1. Get a free test API key at [velyxcloud.com](https://velyxcloud.com/?ref=n8n_template)\n2. Create a **Header Auth** credential in n8n:\n   - **Name:** `Authorization`\n   - **Value:** `Bearer YOUR_VELYX_API_KEY`\n3. Attach the credential to both **Velyx HTTP Request** nodes.\n4. Click **Test workflow** and fill out the popup form!",
+        "height": 372,
+        "width": 360
+      },
+      "id": "ef96205b-7c0a-42d0-89a2-dc5681d95bfa",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Velyx AI Video Generator",
+        "formDescription": "Switch between Kling 4.0, Hailuo, Vidu, and Wan with one form.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Prompt",
+              "fieldType": "textarea",
+              "placeholder": "Macro slow-motion shot of amber liquid swirling around a perfume bottle...",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Model",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "kling-4.0-flash"
+                  },
+                  {
+                    "option": "kling-4.0-pro"
+                  },
+                  {
+                    "option": "hailuo"
+                  },
+                  {
+                    "option": "vidu"
+                  },
+                  {
+                    "option": "wan"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Aspect Ratio",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "16:9"
+                  },
+                  {
+                    "option": "9:16"
+                  },
+                  {
+                    "option": "1:1"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3258ca29-a89f-4dd6-99e7-d1a2fda8516b",
+      "name": "Video Prompt Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -112,
+        48
+      ],
+      "webhookId": "2c3e24ba-d342-4ba7-ba9a-65fe0dc05431"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.velyxcloud.com/v1/videos/generations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: $json.Model,\n  prompt: $json.Prompt,\n  aspect_ratio: $json['Aspect Ratio'],\n  duration: 5\n}) }}\n",
+        "options": {}
+      },
+      "id": "45f2da00-25c1-44bf-bf29-2c8e18d79df8",
+      "name": "Create Video (Velyx)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        128,
+        48
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vsNKoFnZwVv4zrOI",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "id": "faea8287-654f-433f-8050-32f94b939485",
+      "name": "Wait 30s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        352,
+        48
+      ],
+      "webhookId": "64de6381-aaa5-40a1-933f-3795a8aa36ba"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.velyxcloud.com/v1/videos/generations/{{ $('Create Video (Velyx)').item.json.task_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "c258b4f9-17f0-4dd3-83ba-003735018d69",
+      "name": "Check Status (Velyx)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        576,
+        48
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vsNKoFnZwVv4zrOI",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "succeeded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "id": "40f8f7e1-b439-4487-98fb-ecab0fd61150"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e7992456-6e8c-4d30-a271-bd72b28c2425",
+      "name": "Is Completed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        48
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Video Prompt Form": {
+      "main": [
+        [
+          {
+            "node": "Create Video (Velyx)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Video (Velyx)": {
+      "main": [
+        [
+          {
+            "node": "Wait 30s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 30s": {
+      "main": [
+        [
+          {
+            "node": "Check Status (Velyx)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Status (Velyx)": {
+      "main": [
+        [
+          {
+            "node": "Is Completed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Completed?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Wait 30s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cd3a2abe-abb1-47a9-aa20-e17bec8cfc40",
+  "meta": {
+    "instanceId": "37c75df8848c63e60f616ce3e646989b2a4e244e841106277afa287c3fdeaead"
+  },
+  "nodeGroups": [],
+  "id": "QxiSJ6DrNd2sLeSi",
+  "tags": []
+}
