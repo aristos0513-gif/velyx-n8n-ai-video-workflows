@@ -1,0 +1,437 @@
+{
+  "name": "Generate AI Videos with Kling 4.0, Hailuo, Vidu & Wan (Velyx API)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## AI Video Generator (Kling 4.0, Hailuo, Vidu & Wan)\n\n### What this workflow does\nGenerates AI videos from a built-in n8n web form using a unified video generation API (Velyx), polls asynchronously until completion, and outputs a permanent `.mp4` URL with automatic timeout and error handling.\n\n### Prerequisites\n- A Velyx API key from [velyxcloud.com](https://velyxcloud.com)\n\n### Setup (2 minutes)\n1. Create a **Header Auth** credential in n8n:\n   - **Name:** `Authorization`\n   - **Value:** `Bearer YOUR_VELYX_API_KEY`\n2. Select this credential in both **Create Video (Velyx)** and **Check Status (Velyx)** nodes.\n3. Click **Execute workflow** and submit the popup form.\n\n### How to customize\n- Replace **Video Prompt Form** with Google Sheets, Airtable, or Notion for batch generation.\n- Connect Slack, Telegram, or Google Drive after **Format Video Output** to auto-deliver finished videos.",
+        "height": 540,
+        "width": 420,
+        "color": 4
+      },
+      "id": "note-overview",
+      "name": "Sticky Note - Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Collect Prompt & Submit Generation Job\nCollects prompt, model, and aspect ratio via n8n Form Trigger, then safely serializes the JSON payload with `JSON.stringify()`.",
+        "height": 340,
+        "width": 520,
+        "color": 7
+      },
+      "id": "note-submit",
+      "name": "Sticky Note - Submit",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Async Polling, Timeout Guard & Output\nPolls every 30s until `succeeded`. Exits cleanly on `failed` status or after 10 attempts (5 minutes) to prevent infinite loops.",
+        "height": 540,
+        "width": 1000,
+        "color": 5
+      },
+      "id": "note-polling",
+      "name": "Sticky Note - Polling",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        520,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "AI Video Generator",
+        "formDescription": "Generate an AI video using Kling 4.0, Hailuo 3.0, Vidu Q3, or Wan 3.0.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Prompt",
+              "fieldType": "textarea",
+              "placeholder": "A cinematic aerial shot of neon-lit Tokyo streets in the rain, 4k, smooth camera motion",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Model",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "kling-4.0-flash"
+                  },
+                  {
+                    "option": "kling-4.0-pro"
+                  },
+                  {
+                    "option": "hailuo-3.0-lite"
+                  },
+                  {
+                    "option": "hailuo-3.0-pro"
+                  },
+                  {
+                    "option": "vidu-q3-turbo"
+                  },
+                  {
+                    "option": "vidu-q3-pro"
+                  },
+                  {
+                    "option": "wan-3.0"
+                  },
+                  {
+                    "option": "wan-3.0-prime"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Aspect Ratio",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "16:9"
+                  },
+                  {
+                    "option": "9:16"
+                  },
+                  {
+                    "option": "1:1"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-form-trigger",
+      "name": "Video Prompt Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        40,
+        20
+      ],
+      "webhookId": "velyx-ai-video-form"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.velyxcloud.com/v1/videos/generations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $json.Model, prompt: $json.Prompt, aspect_ratio: $json['Aspect Ratio'], duration: 5 }) }}",
+        "options": {}
+      },
+      "id": "node-create-video",
+      "name": "Create Video (Velyx)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 30,
+        "unit": "seconds"
+      },
+      "id": "node-wait",
+      "name": "Wait 30s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        600,
+        20
+      ],
+      "webhookId": "velyx-ai-video-wait"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.velyxcloud.com/v1/videos/generations/{{ $('Create Video (Velyx)').first().json.task_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "node-check-status",
+      "name": "Check Status (Velyx)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        840,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cond-succeeded",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "succeeded",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Succeeded"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cond-failed",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "failed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Failed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cond-timeout",
+                    "leftValue": "={{ $runIndex }}",
+                    "rightValue": 9,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Timeout"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Processing"
+        }
+      },
+      "id": "node-route-status",
+      "name": "Route by Status",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1080,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "out-video-url",
+              "name": "video_url",
+              "value": "={{ $json.video_url }}",
+              "type": "string"
+            },
+            {
+              "id": "out-task-id",
+              "name": "task_id",
+              "value": "={{ $json.task_id }}",
+              "type": "string"
+            },
+            {
+              "id": "out-requested-model",
+              "name": "requested_model",
+              "value": "={{ $json.model }}",
+              "type": "string"
+            },
+            {
+              "id": "out-executed-model",
+              "name": "executed_model",
+              "value": "={{ $json.executed_model }}",
+              "type": "string"
+            },
+            {
+              "id": "out-charged-credits",
+              "name": "charged_credits",
+              "value": "={{ $json.charged_credits }}",
+              "type": "number"
+            },
+            {
+              "id": "out-refunded-credits",
+              "name": "refunded_diff_credits",
+              "value": "={{ $json.refunded_diff_credits }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-format-output",
+      "name": "Format Video Output",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1340,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "=Video generation failed. Task ID: {{ $json.task_id }} | Error: {{ $json.error_code || 'unknown_error' }}"
+      },
+      "id": "node-error-failed",
+      "name": "Stop on Failure",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1340,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "=Video generation timed out after 10 polling attempts (5 minutes). Task ID: {{ $json.task_id }}"
+      },
+      "id": "node-error-timeout",
+      "name": "Stop on Timeout",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1340,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Video Prompt Form": {
+      "main": [
+        [
+          {
+            "node": "Create Video (Velyx)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Video (Velyx)": {
+      "main": [
+        [
+          {
+            "node": "Wait 30s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 30s": {
+      "main": [
+        [
+          {
+            "node": "Check Status (Velyx)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Status (Velyx)": {
+      "main": [
+        [
+          {
+            "node": "Route by Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Status": {
+      "main": [
+        [
+          {
+            "node": "Format Video Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop on Failure",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop on Timeout",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 30s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
