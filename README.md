@@ -1,63 +1,58 @@
-# 🎬 n8n AI Video Generator Workflows (Kling 4.0, Hailuo, Vidu & Wan)
+# n8n AI Video Generation Workflow (Kling 4.0, Hailuo 3.0, Vidu Q3 & Wan 3.0)
 
-[![n8n Workflow](https://img.shields.io/badge/n8n-Workflow%20Template-FF6D5A?logo=n8n&logoColor=white)](https://velyxcloud.com/?ref=github_n8n)
-[![Models](https://img.shields.io/badge/Models-Kling%204.0%20%7C%20Hailuo%20%7C%20Vidu%20%7C%20Wan-blue)](https://velyxcloud.com/?ref=github_n8n)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-
-A zero-dependency, production-ready **n8n workflow template** to generate cinema-grade AI videos using **Kling 4.0, Hailuo, Vidu, and Wan** through a single unified API endpoint (**[Velyx](https://velyxcloud.com/?ref=github_n8n)**).
+A production-ready, zero-dependency **n8n workflow template** for generating AI videos across **8 leading models** through a single unified API ([Velyx](https://velyxcloud.com/?ref=github_n8n)) — featuring automatic failover, instant credit-difference refunds, built-in polling timeout protection, and permanent Cloudflare R2 `.mp4` delivery links.
 
 ![n8n Workflow Canvas](./workflow-canvas.png)
 
----
+## Why This Workflow?
 
-## ✨ Why Use This Workflow?
+Most n8n AI video workflows break in production due to upstream congestion, expiring temporary URLs, or infinite polling loops. This template solves all three out of the box:
 
-Integrating multiple AI video models in n8n usually requires separate API keys, custom payload schemas, manual retry logic, and handling expiring upstream video URLs. This workflow solves all of them out of the box:
+- **One API, 8 Video Models:** Switch between Kling 4.0, Hailuo 3.0, Vidu Q3, and Wan 3.0 from a built-in n8n dropdown without changing endpoints or schemas.
+- **Automatic Failover & Auto-Refunds:** If a primary model is congested, Velyx automatically fails over and refunds the credit difference (plus 100% auto-refund on safety blocks or render errors).
+- **Production Polling Guard (`Switch` Node):** Polls every 30s with explicit `Succeeded`, `Failed`, and `Timeout` (max 10 attempts / 5 minutes) exit branches — no more runaway n8n executions.
+- **Permanent Cloudflare R2 URLs:** Output `.mp4` links never expire, making them safe for downstream automations (Notion, Airtable, Slack, YouTube Shorts, or Google Drive).
+- **Structured Output:** Ends with a clean `Format Video Output` node exposing `video_url`, `task_id`, `requested_model`, `executed_model`, `charged_credits`, and `refunded_diff_credits`.
 
-- **One Endpoint, 4+ Video Models:** Switch between `kling-4.0-flash`, `kling-4.0-pro`, `hailuo`, `vidu`, and `wan` directly from a built-in n8n Form dropdown.
-- **Automatic Provider Failover & Fair Billing:** If a primary model is congested, the gateway automatically routes your request to an available fallback model and refunds any credit difference.
-- **Permanent Cloudflare R2 URLs:** Finished `.mp4` files are delivered via persistent CDN links (`media.velyxcloud.com`), so downstream nodes (Slack, Notion, Google Drive, or social schedulers) never break due to expired URLs.
-- **Safe JSON Escaping:** Uses `JSON.stringify()` in the HTTP Request body so multi-line prompts or special characters never trigger JSON syntax errors.
+## Supported Models
 
----
+| Model Family | Model ID (API Slug) | Est. Cost (5s) |
+| :--- | :--- | :--- |
+| **Kling 4.0** | `kling-4.0-flash` | 60 credits |
+| **Kling 4.0** | `kling-4.0-pro` | 145 credits |
+| **Hailuo 3.0** | `hailuo-3.0-lite` | 26 credits |
+| **Hailuo 3.0** | `hailuo-3.0-pro` | 82 credits |
+| **Vidu Q3** | `vidu-q3-turbo` | 35 credits |
+| **Vidu Q3** | `vidu-q3-pro` | 100 credits |
+| **Wan 3.0** | `wan-3.0` | 52 credits |
+| **Wan 3.0** | `wan-3.0-prime` | 80 credits |
 
-## 🏗️ How It Works
+## 2-Minute Setup
 
-1. **Video Prompt Form (`Form Trigger`):** Collects `Prompt`, `Model`, and `Aspect Ratio` (`16:9`, `9:16`, `1:1`) via a clean web form—no Google Sheets or third-party OAuth required.
-2. **Create Video (`HTTP Request`):** Sends a `POST` request to `https://api.velyxcloud.com/v1/videos/generations` and returns a `task_id`.
-3. **Wait 30s (`Wait`):** Pauses execution while the video renders asynchronously.
-4. **Check Status (`HTTP Request`):** Polls `GET /v1/videos/generations/{task_id}` for the latest job status.
-5. **Is Completed? (`IF`):** Routes back to **Wait 30s** until `status` equals `succeeded`, then outputs the permanent `video_url` on the `true` branch.
+1. **Get an API Key**
+   Sign up and grab a test API key at **[velyxcloud.com](https://velyxcloud.com/?ref=github_n8n)**.
 
----
+2. **Import the Workflow into n8n**
+   - Download [`velyx-ai-video-generator.json`](./velyx-ai-video-generator.json) from this repository.
+   - In n8n, open a new workflow, click the top-right **`...`** menu → **Import from File** (or copy the JSON and press `Cmd/Ctrl + V` directly on the canvas).
 
-## 🚀 Quick Setup (2 Minutes)
+3. **Configure Header Auth Credential**
+   - Create a new **Header Auth** credential in n8n:
+     - **Name:** `Authorization`
+     - **Value:** `Bearer YOUR_VELYX_API_KEY`
+   - Select this credential in both **`Create Video (Velyx)`** and **`Check Status (Velyx)`** nodes.
 
-### 1. Get a Free Velyx API Key
-Sign up at **[velyxcloud.com](https://velyxcloud.com/?ref=github_n8n)** and generate an API key from your dashboard.
+4. **Run It**
+   - Click **Execute workflow**, fill out the popup form (Prompt, Model, Aspect Ratio), and wait for **`Format Video Output`** to return your permanent `.mp4` link.
 
-### 2. Import the Workflow into n8n
-1. Download [`velyx-ai-video-generator.json`](./velyx-ai-video-generator.json) from this repository (or copy its raw JSON).
-2. Open your n8n canvas and press **`Cmd + V`** (macOS) or **`Ctrl + V`** (Windows/Linux) to import all nodes.
+## Example Output (`Format Video Output`)
 
-### 3. Configure Header Auth Credentials
-1. In n8n, create a new **Header Auth** credential:
-   - **Name:** `Authorization`
-   - **Value:** `Bearer YOUR_VELYX_API_KEY`
-2. Attach this credential to both **`Create Video (Velyx)`** and **`Check Status (Velyx)`** nodes.
-
-### 4. Run & Generate
-Click **Execute workflow**, fill in the popup form with your prompt, and grab your permanent `.mp4` link from the `true` branch of **`Is Completed?`**.
-
----
-
-## 💡 Customization Ideas
-
-- **Batch Video Production:** Replace the **Video Prompt Form** with a **Google Sheets**, **Airtable**, or **Notion** trigger to generate videos in bulk from a content calendar.
-- **Auto-Publishing Pipeline:** Connect **Slack**, **Telegram**, **Google Drive**, or a social media scheduler to the `true` branch of **Is Completed?** to automatically deliver finished videos.
-
----
-
-## 📄 License
-
-MIT License — feel free to fork, modify, and use in commercial automation pipelines.
+```json
+{
+  "video_url": "[https://media.velyxcloud.com/v/vid_c417ed447c.mp4](https://media.velyxcloud.com/v/vid_c417ed447c.mp4)",
+  "task_id": "vid_c417ed447c",
+  "requested_model": "kling-4.0-flash",
+  "executed_model": "hailuo-3.0-lite",
+  "charged_credits": 26,
+  "refunded_diff_credits": 34
+}
