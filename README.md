@@ -45,6 +45,10 @@ Most n8n AI video workflows break in production due to upstream congestion, expi
 4. **Run It**
    - Click **Execute workflow**, fill out the popup form (Prompt, Model, Aspect Ratio), and wait for **`Format Video Output`** to return your permanent `.mp4` link.
 
+## Troubleshooting and production checks
+
+See the [asynchronous video workflow troubleshooting guide](./TROUBLESHOOTING.md) for credential setup, polling limits, failure handling, duplicate-job prevention and downstream automation checks.
+
 ## Example Output (`Format Video Output`)
 
 ```json
@@ -56,3 +60,4 @@ Most n8n AI video workflows break in production due to upstream congestion, expi
   "charged_credits": 26,
   "refunded_diff_credits": 34
 }
+```
