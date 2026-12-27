@@ -45,15 +45,23 @@ Most n8n AI video workflows break in production due to upstream congestion, expi
 4. **Run It**
    - Click **Execute workflow**, fill out the popup form (Prompt, Model, Aspect Ratio), and wait for **`Format Video Output`** to return your permanent `.mp4` link.
 
+## Before your first video generation
+
+- Read the [n8n AI video workflow guide](https://velyxcloud.com/n8n-ai-video-workflow) for the architecture and automation use cases.
+- Use the [Velyx API documentation](https://velyxcloud.com/docs) to confirm the current request parameters and available model IDs. The credit estimates above are illustrative; check the current model and credit usage before submitting a render.
+- Start with a single short test video rather than a batch. Inspect the final task status, requested/executed model and charged credits before connecting downstream publishing or storage nodes.
+
 ## Troubleshooting and production checks
 
 See the [asynchronous video workflow troubleshooting guide](./TROUBLESHOOTING.md) for credential setup, polling limits, failure handling, duplicate-job prevention and downstream automation checks.
 
 ## Example Output (`Format Video Output`)
 
+Illustrative response shape (not a live render result):
+
 ```json
 {
-  "video_url": "[https://media.velyxcloud.com/v/vid_c417ed447c.mp4](https://media.velyxcloud.com/v/vid_c417ed447c.mp4)",
+  "video_url": "https://media.velyxcloud.com/v/vid_c417ed447c.mp4",
   "task_id": "vid_c417ed447c",
   "requested_model": "kling-4.0-flash",
   "executed_model": "hailuo-3.0-lite",
