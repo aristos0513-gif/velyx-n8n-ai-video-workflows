@@ -55,6 +55,10 @@ Most n8n AI video workflows break in production due to upstream congestion, expi
 
 [動画生成APIの非同期処理：task_id・ポーリング・タイムアウトの実装ガイド](./ASYNC-VIDEO-API-JA.md) — Pythonで既存ジョブを確認する方法と、二重生成・レート制限時の処理例。
 
+## 한국어 가이드 / Korean guide
+
+[쇼핑몰·광고팀을 위한 5초 상품 B-roll 제작 및 검수 가이드](./KOREAN-N8N-PRODUCT-VIDEO-REVIEW.md) — 타임아웃, 실패 처리, 사람의 승인, 소재당 비용 측정.
+
 ## E-commerce use case
 
 For short product-scene B-roll, see the [three product video prompt recipes and review checklist](./PRODUCT-VIDEO-RECIPES.md), including a suggested approval queue before downstream publishing.
