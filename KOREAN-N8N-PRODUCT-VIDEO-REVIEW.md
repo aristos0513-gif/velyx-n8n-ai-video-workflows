@@ -7,7 +7,7 @@
 모바일 고객을 위한 세로 영상 제작을 검토할 만한 배경이지만, 이 수치가 AI 영상의 광고 효과를 의미하지는 않습니다.
 
 이 글은 VelyxCloud 운영팀이 작성한 실무 가이드입니다.
-[공개 n8n 템플릿](./velyx-ai-video-generator.json)과 [API 문서](https://velyxcloud.com/docs)를 바탕으로,
+[공개 n8n 템플릿](./velyx-ai-video-generator.json)과 [API 문서](https://velyxcloud.com/docs?lang=ko&ref=github_ko_product_review&utm_source=github&utm_medium=organic&utm_campaign=ko_product_video_review)를 바탕으로,
 실제 상품 촬영본을 보완하는 생성형 B-roll(보조 영상)을 한 개씩 제작하고 검수하는 방식을 제안합니다.
 예시는 실제 영상 렌더링이나 광고 성과를 검증한 결과가 아니며, 쇼핑몰·광고 플랫폼에 자동 게시하는 기능도 포함하지 않습니다.
 
@@ -42,7 +42,7 @@ one continuous shot, no products, no logos, no lettering.
    인증 키를 코드 또는 공유 문서에 적지 않습니다.
 2. `Video Prompt Form`에 Prompt, Model, Aspect Ratio를 입력합니다.
    위 예시는 `9:16`을 선택하며, 현재 템플릿의 생성 시간은 5초로 고정돼 있습니다.
-   최신 모델 및 크레딧 조건은 [API 문서](https://velyxcloud.com/docs)와 계정에서 확인합니다.
+   최신 모델 및 크레딧 조건은 [API 문서](https://velyxcloud.com/docs?lang=ko&ref=github_ko_product_review&utm_source=github&utm_medium=organic&utm_campaign=ko_product_video_review)와 계정에서 확인합니다.
 3. 예산이 확인된 경우에만 한 건 실행합니다. 생성 요청은 크레딧을 사용할 수 있으므로 최초부터 대량 실행하지 않습니다.
 4. `Wait 30s` 이후 `Check Status (Velyx)`가 동일한 `task_id`를 조회하고,
    `Route by Status`에서 Succeeded, Failed, Timeout 또는 Processing으로 분기합니다.
@@ -123,6 +123,6 @@ HTTP Request가 중단된 경우 생성 여부를 확인하기 전 전체 실행
 다른 비율의 예시는 [영문 B-roll 프롬프트 가이드](./PRODUCT-VIDEO-RECIPES.md),
 실패와 인증 관련 자세한 설명은 [트러블슈팅 가이드](./TROUBLESHOOTING.md)를 참고하세요.
 
-[Velyx의 n8n 워크플로 안내](https://velyxcloud.com/n8n-ai-video-workflow) ·
-[API 문서](https://velyxcloud.com/docs) ·
+[Velyx의 n8n 워크플로 안내](https://velyxcloud.com/n8n-ai-video-workflow?ref=github_ko_product_review&utm_source=github&utm_medium=organic&utm_campaign=ko_product_video_review) ·
+[API 문서](https://velyxcloud.com/docs?lang=ko&ref=github_ko_product_review&utm_source=github&utm_medium=organic&utm_campaign=ko_product_video_review) ·
 [VelyxCloud 둘러보기](https://velyxcloud.com/?ref=github_ko_product_review&utm_source=github&utm_medium=organic&utm_campaign=ko_product_video_review)
