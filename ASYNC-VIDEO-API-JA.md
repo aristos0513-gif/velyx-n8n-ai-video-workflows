@@ -5,7 +5,7 @@ APIに生成を依頼する処理と、生成が完了した映像を取得す�
 待ち時間や一時的な障害があっても、同じ動画を二重に生成する事故を防ぎやすくなります。
 
 本記事は VelyxCloud の運営チームによる実装例です。
-公開されている [APIドキュメント](https://velyxcloud.com/docs) と
+公開されている [APIドキュメント](https://velyxcloud.com/docs?lang=ja&ref=github_ja_async_api&utm_source=github&utm_medium=organic&utm_campaign=ja_async_video_api) と
 [n8nワークフロー](velyx-ai-video-generator.json) の契約に基づきます。
 サンプルは実際に動画を生成して検証したものではありません。APIを呼び出す場合は、
 利用可能地域・残高・モデルの現在の条件を確認してください。
@@ -126,9 +126,9 @@ if __name__ == "__main__":
 - 閲覧・登録・初回成功・課金を分けて計測する。動画生成と投稿の承認も分離する。
 
 サーバーを自作せずに試したい場合は、
-[公開 n8n テンプレート](https://velyxcloud.com/n8n-ai-video-workflow) を参照してください。
+[公開 n8n テンプレート](https://velyxcloud.com/n8n-ai-video-workflow?ref=github_ja_async_api&utm_source=github&utm_medium=organic&utm_campaign=ja_async_video_api) を参照してください。
 このテンプレートは5秒のテキストからの動画生成、30秒待機、状態分岐を構成済みです。
 本番業務への組み込み前に、必要なエラー処理・検品・上限を整備してください。
 
-[公式APIドキュメント](https://velyxcloud.com/docs) ·
+[公式APIドキュメント](https://velyxcloud.com/docs?lang=ja&ref=github_ja_async_api&utm_source=github&utm_medium=organic&utm_campaign=ja_async_video_api) ·
 [VelyxCloud 開発者向けサイト](https://velyxcloud.com/?ref=github_ja_async_api&utm_source=github&utm_medium=organic&utm_campaign=ja_async_video_api)
