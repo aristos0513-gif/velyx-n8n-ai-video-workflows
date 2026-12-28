@@ -51,6 +51,10 @@ Most n8n AI video workflows break in production due to upstream congestion, expi
 - Use the [Velyx API documentation](https://velyxcloud.com/docs) to confirm the current request parameters and available model IDs. The credit estimates above are illustrative; check the current model and credit usage before submitting a render.
 - Start with a single short test video rather than a batch. Inspect the final task status, requested/executed model and charged credits before connecting downstream publishing or storage nodes.
 
+## E-commerce use case
+
+For short product-scene B-roll, see the [three product video prompt recipes and review checklist](./PRODUCT-VIDEO-RECIPES.md), including a suggested approval queue before downstream publishing.
+
 ## Troubleshooting and production checks
 
 See the [asynchronous video workflow troubleshooting guide](./TROUBLESHOOTING.md) for credential setup, polling limits, failure handling, duplicate-job prevention and downstream automation checks.
