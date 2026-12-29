@@ -25,6 +25,7 @@ Model IDs, supported durations and credit prices can change. The workflow curren
 
 2. **Import the Workflow into n8n**
    - Download [`velyx-ai-video-generator.json`](./velyx-ai-video-generator.json) from this repository.
+   - Use this maintained file, not the historical six-node export named `Generate AI Videos with Kling 4.0, Hailuo, Vidu & Wan (Velyx API).json`. The legacy export has no bounded status loop and is retained for reference only; do not execute it.
    - In n8n, open a new workflow, click the top-right **`...`** menu → **Import from File** (or copy the JSON and press `Cmd/Ctrl + V` directly on the canvas).
 
 3. **Configure Header Auth Credential**
