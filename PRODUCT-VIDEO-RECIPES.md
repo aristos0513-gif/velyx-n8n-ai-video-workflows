@@ -42,4 +42,4 @@ For failed jobs and polling limits, use the [troubleshooting guide](./TROUBLESHO
 
 ## Get started
 
-[Open the Velyx developer platform](https://velyxcloud.com/?ref=github_n8n_product_video&utm_source=github&utm_medium=organic&utm_campaign=product_video_recipes) to view current model availability and credit details. [API documentation](https://velyxcloud.com/docs) has the current request contract.
+[Open the Velyx developer platform](https://velyxcloud.com/?ref=github_n8n_product_video&utm_source=github&utm_medium=referral&utm_campaign=product_video_recipes) to view current model availability and credit details. [API documentation](https://velyxcloud.com/docs?ref=github_n8n_product_video&utm_source=github&utm_medium=referral&utm_campaign=product_video_recipes) has the current request contract.
