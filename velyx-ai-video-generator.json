@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## AI Video Generator (Kling 4.0, Hailuo, Vidu & Wan)\n\n### What this workflow does\nGenerates AI videos from a built-in n8n web form using a unified video generation API (Velyx), polls asynchronously until completion, and outputs a permanent `.mp4` URL with automatic timeout and error handling.\n\n### Prerequisites\n- A Velyx API key from [velyxcloud.com](https://velyxcloud.com)\n\n### Setup (2 minutes)\n1. Create a **Header Auth** credential in n8n:\n   - **Name:** `Authorization`\n   - **Value:** `Bearer YOUR_VELYX_API_KEY`\n2. Select this credential in both **Create Video (Velyx)** and **Check Status (Velyx)** nodes.\n3. Click **Execute workflow** and submit the popup form.\n\n### How to customize\n- Replace **Video Prompt Form** with Google Sheets, Airtable, or Notion for batch generation.\n- Connect Slack, Telegram, or Google Drive after **Format Video Output** to auto-deliver finished videos.",
+        "content": "## AI Video Generator (Kling, Hailuo, Vidu & Wan)\n\nSubmit one five-second Velyx video job, then poll it. Confirm the returned URL and retention before downstream use.\n\n### Setup\n1. Get a key and check [current model parameters and costs](https://velyxcloud.com/docs). Video requests can consume credits.\n2. Create an n8n **Header Auth** credential:\n   - Name: `Authorization`\n   - Value: `Bearer YOUR_VELYX_API_KEY`\n3. Select it on **Create Video (Velyx)** and **Check Status (Velyx)**. Keep redirects disabled.\n4. Review cost and submit once. Do not automatically resubmit an uncertain job.\n\n### Extend carefully\nAdd your own source or delivery nodes only after verifying the video result and review requirements.",
         "height": 540,
         "width": 420,
         "color": 4
@@ -35,7 +35,7 @@
     },
     {
       "parameters": {
-        "content": "### 2. Async Polling, Timeout Guard & Output\nPolls every 30s until `succeeded`. Exits cleanly on `failed` status or after 10 attempts (5 minutes) to prevent infinite loops.",
+        "content": "### 2. Async Polling, Timeout Guard & Output\nWaits 30s before each check. `succeeded` and `failed` exit; other statuses loop until at most 10 checks. Ten waits total about five minutes, plus HTTP and execution time. Local timeout does not cancel a provider task.",
         "height": 540,
         "width": 1000,
         "color": 5
