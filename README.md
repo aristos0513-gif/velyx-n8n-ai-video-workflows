@@ -2,7 +2,29 @@
 
 An **n8n workflow template** for submitting a five-second video generation job through [Velyx's unified API](https://velyxcloud.com/?ref=github_n8n&utm_source=github&utm_medium=referral&utm_campaign=n8n_readme_activation&utm_content=intro) and polling for its result. It uses built-in n8n nodes, offers eight model dropdown options, and includes explicit success, failure and polling-limit branches. See the validation status below before using it with a live account.
 
-![n8n Workflow Canvas](./workflow-canvas.png)
+### Workflow routing
+
+```mermaid
+graph TD
+    Form["Video Prompt Form"]
+    Submit["Create Video (Velyx)"]
+    Wait["Wait 30s"]
+    Status["Check Status (Velyx)"]
+    Route["Route by Status"]
+    Output["Format Video Output"]
+    Fail["Stop on Failure"]
+    Limit["Stop on Timeout"]
+    Form --> Submit
+    Submit --> Wait
+    Wait --> Status
+    Status --> Route
+    Route -->|Succeeded| Output
+    Route -->|Failed| Fail
+    Route -->|Timeout| Limit
+    Route -->|Other status before limit| Wait
+```
+
+Diagram based on the maintained workflow JSON, not an execution screenshot. The limit is ten status checks, not a hard wall-clock deadline; the workflow has not been validated against the live API.
 
 ## Why This Workflow?
 
