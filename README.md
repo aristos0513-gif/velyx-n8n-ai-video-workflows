@@ -43,6 +43,7 @@ The credit figures in this table are historical estimates, not a verified curren
      - **Name:** `Authorization`
      - **Value:** `Bearer YOUR_VELYX_API_KEY`
    - Select this credential in both **`Create Video (Velyx)`** and **`Check Status (Velyx)`** nodes.
+   - Keep **Follow Redirects** disabled on both HTTP Request nodes. If you imported an earlier copy, update the two node options or re-import the latest template before attaching your credential. Use the documented HTTPS endpoint; investigate unexpected redirects rather than following them.
 
 4. **Run It**
    - Review the model and credit requirements first. Click **Execute workflow**, fill out the popup form (Prompt, Model, Aspect Ratio), and check the returned task status and result. Do not resubmit automatically if a submission's outcome is uncertain.
@@ -50,6 +51,8 @@ The credit figures in this table are historical estimates, not a verified curren
 ## Validation status
 
 The published workflow JSON was imported successfully, inactive and without credentials, in a local n8n 2.50.20 instance. Five separate offline fixture workflows, using synthetic responses and the template's routing/output/error nodes, exercised success on the third and tenth poll, failure, a pending job reaching the tenth poll, and a success response without the two mapped billing fields (both fields returned `null` in that fixture). The original live workflow was **not executed**: no real API requests, provider generation, account balances, or real billing were tested. These are local import and control-flow checks, not official n8n verification or a production guarantee.
+
+The current template also explicitly disables HTTP redirects and cross-origin credential forwarding on both request nodes. In separate localhost-only checks using a synthetic Header Auth credential, both guarded requests stopped at a redirect without contacting its destination; an ordinary status request succeeded and a simulated rate-limit response and timeout stopped without retry. No Velyx endpoint, real credentials, or paid generation was used.
 
 ## Before your first video generation
 
