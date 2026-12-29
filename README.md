@@ -59,6 +59,8 @@ Follow the [English first-call, credential safety and cost precheck guide](./FIR
 
 For short product-scene B-roll, see the [three product video prompt recipes and review checklist](./PRODUCT-VIDEO-RECIPES.md), including a suggested approval queue before downstream publishing.
 
+For a Shopify single-SKU workflow design with mock task states, manual review, cost precheck, timeout reconciliation, and safeguards against writeback loops, see [Shopify single-SKU video draft and human review](./SHOPIFY-SKU-VIDEO-REVIEW.md). Shopify lookup and writeback are not included in the current template.
+
 ## Troubleshooting and production checks
 
 See the [asynchronous video workflow troubleshooting guide](./TROUBLESHOOTING.md) for credential setup, polling limits, failure handling, duplicate-job prevention and downstream automation checks.
