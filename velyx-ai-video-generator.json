@@ -135,7 +135,14 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ model: $json.Model, prompt: $json.Prompt, aspect_ratio: $json['Aspect Ratio'], duration: 5 }) }}",
-        "options": {}
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "sendCredentialsOnCrossOriginRedirect": false
+        }
       },
       "id": "node-create-video",
       "name": "Create Video (Velyx)",
@@ -166,7 +173,14 @@
         "url": "=https://api.velyxcloud.com/v1/videos/generations/{{ $('Create Video (Velyx)').first().json.task_id }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
-        "options": {}
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "sendCredentialsOnCrossOriginRedirect": false
+        }
       },
       "id": "node-check-status",
       "name": "Check Status (Velyx)",
