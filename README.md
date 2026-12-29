@@ -1,6 +1,6 @@
 # n8n AI Video Generation Workflow (Kling 4.0, Hailuo 3.0, Vidu Q3 & Wan 3.0)
 
-An **n8n workflow template** for submitting a five-second video generation job through [Velyx's unified API](https://velyxcloud.com/?ref=github_n8n) and polling for its result. It uses built-in n8n nodes, offers eight model dropdown options, and includes explicit success, failure and polling-limit branches. See the validation status below before using it with a live account.
+An **n8n workflow template** for submitting a five-second video generation job through [Velyx's unified API](https://velyxcloud.com/?ref=github_n8n&utm_source=github&utm_medium=referral&utm_campaign=n8n_readme_activation&utm_content=intro) and polling for its result. It uses built-in n8n nodes, offers eight model dropdown options, and includes explicit success, failure and polling-limit branches. See the validation status below before using it with a live account.
 
 ![n8n Workflow Canvas](./workflow-canvas.png)
 
@@ -9,7 +9,7 @@ An **n8n workflow template** for submitting a five-second video generation job t
 Asynchronous video APIs need a clear job ID, a bounded polling loop and predictable handling of success and failure. This template provides a starting point:
 
 - **One API, eight model options:** The form offers Kling 4.0, Hailuo 3.0, Vidu Q3 and Wan 3.0 options using the same request endpoint. Check the current API model availability before running.
-- **Provider routing and billing:** See the [official API documentation](https://velyxcloud.com/docs) for current behavior. The workflow does not itself implement provider failover, retry a submission automatically, or calculate refunds. Verify actual charged credits in your own account.
+- **Provider routing and billing:** See the [official API documentation](https://velyxcloud.com/docs?ref=github_n8n&utm_source=github&utm_medium=referral&utm_campaign=n8n_readme_activation&utm_content=api_reference) for current behavior. The workflow does not itself implement provider failover, retry a submission automatically, or calculate refunds. Verify actual charged credits in your own account.
 - **Polling guard (`Switch` node):** Waits 30 seconds before each status check and routes to `Succeeded`, `Failed`, or `Timeout` after at most ten checks. Ten waits total about five minutes; HTTP request duration and execution overhead are additional. The guard is not a hard five-minute wall-clock timeout.
 - **Video result:** On a successful task, the workflow returns the provider's video URL. Confirm the returned URL and access/retention requirements before relying on it for downstream automation.
 - **Structured output:** The `Format Video Output` node maps `video_url`, `task_id`, `requested_model`, `executed_model`, `charged_credits`, and `refunded_diff_credits`. A missing credit field is not evidence that the job was free or refunded.
@@ -32,7 +32,7 @@ The credit figures in this table are historical estimates, not a verified curren
 ## Setup
 
 1. **Get an API Key**
-   Sign in to the developer console via **[velyxcloud.com](https://velyxcloud.com/?ref=github_n8n)** and create an account API key. Video generation can consume credits; do not assume a test key or a test run is free.
+   Sign in to the developer console via **[velyxcloud.com](https://velyxcloud.com/?ref=github_n8n&utm_source=github&utm_medium=referral&utm_campaign=n8n_readme_activation&utm_content=account_setup)** and create an account API key. Video generation can consume credits; do not assume a test key or a test run is free.
 
 2. **Import the Workflow into n8n**
    - Download [`velyx-ai-video-generator.json`](./velyx-ai-video-generator.json) from this repository.
@@ -53,8 +53,8 @@ The published workflow JSON was imported successfully, inactive and without cred
 
 ## Before your first video generation
 
-- Read the [n8n AI video workflow guide](https://velyxcloud.com/n8n-ai-video-workflow) for the architecture and automation use cases.
-- Use the [Velyx API documentation](https://velyxcloud.com/docs) to confirm the current request parameters and available model IDs. The credit estimates above are historical illustrative values, not a verified current price list; check your account and the current model terms before submitting a render.
+- Read the [n8n AI video workflow guide](https://velyxcloud.com/n8n-ai-video-workflow?ref=github_n8n&utm_source=github&utm_medium=referral&utm_campaign=n8n_readme_activation&utm_content=workflow_guide) for the architecture and automation use cases.
+- Use the [Velyx API documentation](https://velyxcloud.com/docs?ref=github_n8n&utm_source=github&utm_medium=referral&utm_campaign=n8n_readme_activation&utm_content=first_call_docs) to confirm the current request parameters and available model IDs. The credit estimates above are historical illustrative values, not a verified current price list; check your account and the current model terms before submitting a render.
 - Start with a single short test video rather than a batch. Inspect the final task status, requested/executed model and charged credits before connecting downstream publishing or storage nodes.
 
 ## 日本語ガイド / Japanese guide
