@@ -40,64 +40,88 @@ curl --fail-with-body --max-time 30 --request POST \
 ## 2. 取得は同じ task_id で行う
 
 既存のジョブの状態を読み出すための Python 3 の最小例です。
-POST は含まれておらず、新しい動画を生成しません。30秒間隔、最大約5分は
+POST は含まれておらず、新しい動画を生成しません。30秒間隔、最大10回、約5分の確認枠は
 公開 n8n テンプレートの方針を参考にした**クライアント側の例**で、
 APIの完了保証やプラットフォームの許容頻度を示すものではありません。
+ソケットのタイムアウトは厳密な総経過時間の保証ではありません。
 
 ```python
 import json
 import os
+import re
 import sys
 import time
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote
-from urllib.request import Request, urlopen
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-def poll(task_id, api_key, *, interval=30, deadline_seconds=300):
-    url = (
-        "https://api.velyxcloud.com/v1/videos/generations/"
-        + quote(task_id, safe="")
-    )
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        # 認証付きのリクエストを別のURLに転送しない。
+        raise HTTPError(req.full_url, code, msg, headers, fp)
+
+def poll(task_id, api_key, *, interval=30, deadline_seconds=300,
+         max_checks=10):
+    # この例では vid_ + 10桁の16進数のIDを受け付ける。
+    if not isinstance(task_id, str) or not re.fullmatch(
+            r"vid_[0-9a-f]{10}", task_id):
+        return {"result": "invalid_task_id"}
+    url = "https://api.velyxcloud.com/v1/videos/generations/" + task_id
+    opener = build_opener(NoRedirect())
     deadline = time.monotonic() + deadline_seconds
-    while time.monotonic() < deadline:
+    for check in range(max_checks):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             break
         try:
-            req = Request(url, headers={"Authorization": f"Bearer {api_key}"})
-            with urlopen(req, timeout=min(15, remaining)) as resp:
+            req = Request(url, headers={"Accept": "application/json"})
+            req.add_unredirected_header("Authorization", f"Bearer {api_key}")
+            with opener.open(req, timeout=min(15, remaining)) as resp:
                 data = json.load(resp)
         except HTTPError as exc:
-            # 429/503 なども含め、エラー時は連続リクエストを止める。
-            # Retry-After が提示された場合はその指示を尊重する。
+            # リダイレクトや429/503も含め、その時点で確認を止める。
             return {"result": "http_error", "http_status": exc.code,
                     "retry_after": exc.headers.get("Retry-After")}
         except (URLError, TimeoutError, ValueError):
             return {"result": "check_interrupted"}
-        if not isinstance(data, dict) or not isinstance(data.get("status"), str):
+        if not isinstance(data, dict) or data.get("task_id") != task_id:
             return {"result": "invalid_response"}
-        status = data["status"]
+        status = data.get("status")
         if status == "succeeded":
-            if not data.get("video_url"):
+            video_url = data.get("video_url")
+            if not isinstance(video_url, str):
                 return {"result": "missing_video_url"}
-            return {"result": "succeeded", "video_url": data["video_url"]}
+            try:
+                parsed = urlsplit(video_url)
+                if (parsed.scheme != "https" or not parsed.hostname
+                        or parsed.username or parsed.password
+                        or any(c.isspace() for c in video_url)):
+                    return {"result": "invalid_response"}
+            except ValueError:
+                return {"result": "invalid_response"}
+            return {"result": "succeeded", "video_url": video_url}
         if status == "failed":
             return {"result": "failed"}
-        # queued 等の非終端状態では、同じジョブのみを再確認する。
+        if status not in ("queued", "processing", "syncing_r2"):
+            return {"result": "invalid_response"}
         remaining = deadline - time.monotonic()
-        if remaining <= 0:
+        if remaining <= 0 or check + 1 >= max_checks:
             break
         time.sleep(min(interval, remaining))
     return {"result": "poll_timeout"}
 
 if __name__ == "__main__":
-    # 実際の task_id を引数として指定。キーは出力しない。
     result = poll(sys.argv[1], os.environ["VELYX_API_KEY"])
-    print(result)
+    # 動画URLやAPIキーを不用意にログへ出さない。
+    print(result["result"])
 ```
 
 利用例：上のコードを `poll_video.py` として保存し、
-`python3 poll_video.py "vid_example"` を実行します（vid_example は実際の task_id に置き換えてください）。
+`python3 poll_video.py "<実際のtask_id>"` を実行します。
+この例のID形式は入力を限定するためのものです。形式が異なる場合は、最新の仕様を確認してから変更してください。
+不正なID、別のジョブの応答、未知の状態、HTTPリダイレクトは確認を停止します。
+戻り値では成功時にURLを取得できますが、実行例では結果の状態だけを表示します。
+このGET例は、ネットワーク接続を行わない11項目のテスト（成功・失敗・上限・不正入力・HTTPエラーなど）で確認しました。実際のAPI接続や動画生成は未検証です。
 アプリでは生成されたURLを必要な権限で扱い、ログに不用意に残さないでください。
 
 ## 3. タイムアウトを生成失敗と混同しない
@@ -107,7 +131,7 @@ if __name__ == "__main__":
 | HTTP 202 / queued | task_id を保存し、後から同じジョブを確認 |
 | succeeded | video_url を確認し、必要に応じて映像を検品 |
 | failed | 失敗として記録し、原因やクレジット処理を確認してから再生成の要否を判断 |
-| poll_timeout / check_interrupted / invalid_response | 状態確認が止まっただけ。task_id を保持し、後から確認。再生成しない |
+| poll_timeout / check_interrupted / invalid_response / invalid_task_id / missing_video_url | 状態確認が止まっただけ。task_id を保持し、後から確認。再生成しない |
 | 401 / 403 / 451 | 運用停止。認証・アカウント・利用可能地域を公式情報で確認。制限を回避しない |
 | 402 | 残高を確認。自動課金や無条件の再試行をしない |
 | 429 | 同時実行上限。新規ジョブを抑止し、稼働中ジョブの完了・Retry-After を待つ |
