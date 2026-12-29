@@ -14,20 +14,9 @@ Asynchronous video APIs need a clear job ID, a bounded polling loop and predicta
 - **Video result:** On a successful task, the workflow returns the provider's video URL. Confirm the returned URL and access/retention requirements before relying on it for downstream automation.
 - **Structured output:** The `Format Video Output` node maps `video_url`, `task_id`, `requested_model`, `executed_model`, `charged_credits`, and `refunded_diff_credits`. A missing credit field is not evidence that the job was free or refunded.
 
-## Model choices in the template
+## Current models and cost check
 
-The credit figures in this table are historical estimates, not a verified current price list. Confirm live availability and costs in your account before submitting a job.
-
-| Model Family | Model ID (API Slug) | Est. Cost (5s) |
-| :--- | :--- | :--- |
-| **Kling 4.0** | `kling-4.0-flash` | 60 credits |
-| **Kling 4.0** | `kling-4.0-pro` | 145 credits |
-| **Hailuo 3.0** | `hailuo-3.0-lite` | 26 credits |
-| **Hailuo 3.0** | `hailuo-3.0-pro` | 82 credits |
-| **Vidu Q3** | `vidu-q3-turbo` | 35 credits |
-| **Vidu Q3** | `vidu-q3-pro` | 100 credits |
-| **Wan 3.0** | `wan-3.0` | 52 credits |
-| **Wan 3.0** | `wan-3.0-prime` | 80 credits |
+Model IDs, supported durations and credit prices can change. The workflow currently submits a five-second request and exposes the model options embedded in its form; check the [current Velyx model catalog and billing rules](https://velyxcloud.com/docs?ref=github_n8n&utm_source=github&utm_medium=referral&utm_campaign=n8n_readme_activation&utm_content=model_cost_check) before choosing a model. The catalog lists `wan-3.0` and `wan-3.0-prime` as legacy aliases for `happywan` and `happywan-prime`; use the model IDs currently documented by Velyx when editing the form. Do not treat old estimates in screenshots, copied workflows or posts as a quote.
 
 ## Setup
 
@@ -56,9 +45,7 @@ The current template also explicitly disables HTTP redirects and cross-origin cr
 
 ## Before your first video generation
 
-- Read the [n8n AI video workflow guide](https://velyxcloud.com/n8n-ai-video-workflow?ref=github_n8n&utm_source=github&utm_medium=referral&utm_campaign=n8n_readme_activation&utm_content=workflow_guide) for the architecture and automation use cases.
-- Use the [Velyx API documentation](https://velyxcloud.com/docs?ref=github_n8n&utm_source=github&utm_medium=referral&utm_campaign=n8n_readme_activation&utm_content=first_call_docs) to confirm the current request parameters and available model IDs. The credit estimates above are historical illustrative values, not a verified current price list; check your account and the current model terms before submitting a render.
-- Start with a single short test video rather than a batch. Inspect the final task status, requested/executed model and charged credits before connecting downstream publishing or storage nodes.
+Follow the [English first-call, credential safety and cost precheck guide](./FIRST-CALL.md). It covers the current request flow, a read-only balance check, one-job operation, and recovery when a submission or poll is interrupted. For current parameters, model support and pricing, use the [official API documentation](https://velyxcloud.com/docs?ref=github_n8n&utm_source=github&utm_medium=referral&utm_campaign=n8n_readme_activation&utm_content=first_call_docs). The API docs are the source to recheck before each run; examples in this repository are not a live quote or service guarantee.
 
 ## 日本語ガイド / Japanese guide
 

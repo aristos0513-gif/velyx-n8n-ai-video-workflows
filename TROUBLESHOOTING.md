@@ -5,7 +5,7 @@ This guide is maintained by the VelyxCloud team. It describes the workflow in [v
 ## 1. Import and configure the workflow
 
 - Import the JSON in an inactive workflow. Set up an HTTP Header Auth credential named `Authorization` with the value `Bearer YOUR_API_KEY`. Select the credential in both Velyx HTTP Request nodes. Never put the real key into exported workflow JSON or screenshots.
-- Fill the form with a short permitted prompt, one model and an aspect ratio. The exported request fixes duration to 5 seconds. Check current credit pricing and available models in the [Velyx workspace](https://velyxcloud.com/) before running a billable request.
+- Fill the form with a short permitted prompt, one model and an aspect ratio. The exported request fixes duration to 5 seconds. Check current credit pricing, supported model IDs and available credits in the [official API docs](https://velyxcloud.com/docs?ref=github_n8n&utm_source=github&utm_medium=referral&utm_campaign=n8n_readme_activation&utm_content=troubleshooting_cost_check) and Velyx Console before running a billable request. The template submits a five-second job; estimates copied from old workflow versions are not a current quote.
 - Start with one test, rather than a batch, and record the task ID and actual credit charge.
 
 ## 2. Follow the task, not just the initial HTTP response
@@ -46,4 +46,4 @@ Before connecting a social publishing node, confirm that the media is accessible
 
 Run one normal job under an approved test budget. Separately check the failure and timeout paths with synthetic status responses in a copy of the workflow. Do not repeatedly generate videos just to exercise errors. Review that the success path captures the documented fields, and that failure and timeout paths stop without triggering downstream publishing.
 
-For the importable example and setup instructions, return to the [workflow README](./README.md).
+For the importable example and first-run steps, see [FIRST-CALL.md](./FIRST-CALL.md) and the [workflow README](./README.md). Official endpoint behavior and current prices are documented in the [Velyx API docs](https://velyxcloud.com/docs?ref=github_n8n&utm_source=github&utm_medium=referral&utm_campaign=n8n_readme_activation&utm_content=troubleshooting_api_docs).
