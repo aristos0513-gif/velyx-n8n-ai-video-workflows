@@ -1,20 +1,22 @@
 # n8n AI Video Generation Workflow (Kling 4.0, Hailuo 3.0, Vidu Q3 & Wan 3.0)
 
-A production-ready, zero-dependency **n8n workflow template** for generating AI videos across **8 leading models** through a single unified API ([Velyx](https://velyxcloud.com/?ref=github_n8n)) — featuring automatic failover, instant credit-difference refunds, built-in polling timeout protection, and permanent Cloudflare R2 `.mp4` delivery links.
+An **n8n workflow template** for submitting a five-second video generation job through [Velyx's unified API](https://velyxcloud.com/?ref=github_n8n) and polling for its result. It uses built-in n8n nodes, offers eight model dropdown options, and includes explicit success, failure and polling-limit branches. See the validation status below before using it with a live account.
 
 ![n8n Workflow Canvas](./workflow-canvas.png)
 
 ## Why This Workflow?
 
-Most n8n AI video workflows break in production due to upstream congestion, expiring temporary URLs, or infinite polling loops. This template solves all three out of the box:
+Asynchronous video APIs need a clear job ID, a bounded polling loop and predictable handling of success and failure. This template provides a starting point:
 
-- **One API, 8 Video Models:** Switch between Kling 4.0, Hailuo 3.0, Vidu Q3, and Wan 3.0 from a built-in n8n dropdown without changing endpoints or schemas.
-- **Automatic Failover & Auto-Refunds:** If a primary model is congested, Velyx automatically fails over and refunds the credit difference (plus 100% auto-refund on safety blocks or render errors).
-- **Production Polling Guard (`Switch` Node):** Polls every 30s with explicit `Succeeded`, `Failed`, and `Timeout` (max 10 attempts / 5 minutes) exit branches — no more runaway n8n executions.
-- **Permanent Cloudflare R2 URLs:** Output `.mp4` links never expire, making them safe for downstream automations (Notion, Airtable, Slack, YouTube Shorts, or Google Drive).
-- **Structured Output:** Ends with a clean `Format Video Output` node exposing `video_url`, `task_id`, `requested_model`, `executed_model`, `charged_credits`, and `refunded_diff_credits`.
+- **One API, eight model options:** The form offers Kling 4.0, Hailuo 3.0, Vidu Q3 and Wan 3.0 options using the same request endpoint. Check the current API model availability before running.
+- **Provider routing and billing:** See the [official API documentation](https://velyxcloud.com/docs) for current behavior. The workflow does not itself implement provider failover, retry a submission automatically, or calculate refunds. Verify actual charged credits in your own account.
+- **Polling guard (`Switch` node):** Waits 30 seconds before each status check and routes to `Succeeded`, `Failed`, or `Timeout` after at most ten checks. Ten waits total about five minutes; HTTP request duration and execution overhead are additional. The guard is not a hard five-minute wall-clock timeout.
+- **Video result:** On a successful task, the workflow returns the provider's video URL. Confirm the returned URL and access/retention requirements before relying on it for downstream automation.
+- **Structured output:** The `Format Video Output` node maps `video_url`, `task_id`, `requested_model`, `executed_model`, `charged_credits`, and `refunded_diff_credits`. A missing credit field is not evidence that the job was free or refunded.
 
-## Supported Models
+## Model choices in the template
+
+The credit figures in this table are historical estimates, not a verified current price list. Confirm live availability and costs in your account before submitting a job.
 
 | Model Family | Model ID (API Slug) | Est. Cost (5s) |
 | :--- | :--- | :--- |
@@ -27,10 +29,10 @@ Most n8n AI video workflows break in production due to upstream congestion, expi
 | **Wan 3.0** | `wan-3.0` | 52 credits |
 | **Wan 3.0** | `wan-3.0-prime` | 80 credits |
 
-## 2-Minute Setup
+## Setup
 
 1. **Get an API Key**
-   Sign up and grab a test API key at **[velyxcloud.com](https://velyxcloud.com/?ref=github_n8n)**.
+   Sign in to the developer console via **[velyxcloud.com](https://velyxcloud.com/?ref=github_n8n)** and create an account API key. Video generation can consume credits; do not assume a test key or a test run is free.
 
 2. **Import the Workflow into n8n**
    - Download [`velyx-ai-video-generator.json`](./velyx-ai-video-generator.json) from this repository.
@@ -43,12 +45,16 @@ Most n8n AI video workflows break in production due to upstream congestion, expi
    - Select this credential in both **`Create Video (Velyx)`** and **`Check Status (Velyx)`** nodes.
 
 4. **Run It**
-   - Click **Execute workflow**, fill out the popup form (Prompt, Model, Aspect Ratio), and wait for **`Format Video Output`** to return your permanent `.mp4` link.
+   - Review the model and credit requirements first. Click **Execute workflow**, fill out the popup form (Prompt, Model, Aspect Ratio), and check the returned task status and result. Do not resubmit automatically if a submission's outcome is uncertain.
+
+## Validation status
+
+The published workflow JSON was imported successfully, inactive and without credentials, in a local n8n 2.50.20 instance. Five separate offline fixture workflows, using synthetic responses and the template's routing/output/error nodes, exercised success on the third and tenth poll, failure, a pending job reaching the tenth poll, and a success response without the two mapped billing fields (both fields returned `null` in that fixture). The original live workflow was **not executed**: no real API requests, provider generation, account balances, or real billing were tested. These are local import and control-flow checks, not official n8n verification or a production guarantee.
 
 ## Before your first video generation
 
 - Read the [n8n AI video workflow guide](https://velyxcloud.com/n8n-ai-video-workflow) for the architecture and automation use cases.
-- Use the [Velyx API documentation](https://velyxcloud.com/docs) to confirm the current request parameters and available model IDs. The credit estimates above are illustrative; check the current model and credit usage before submitting a render.
+- Use the [Velyx API documentation](https://velyxcloud.com/docs) to confirm the current request parameters and available model IDs. The credit estimates above are historical illustrative values, not a verified current price list; check your account and the current model terms before submitting a render.
 - Start with a single short test video rather than a batch. Inspect the final task status, requested/executed model and charged credits before connecting downstream publishing or storage nodes.
 
 ## 日本語ガイド / Japanese guide
@@ -69,12 +75,12 @@ See the [asynchronous video workflow troubleshooting guide](./TROUBLESHOOTING.md
 
 ## Example Output (`Format Video Output`)
 
-Illustrative response shape (not a live render result):
+Illustrative output shape only. The URL, identifiers and credit values are fictional, not a live render, current quote or refund promise:
 
 ```json
 {
-  "video_url": "https://media.velyxcloud.com/v/vid_c417ed447c.mp4",
-  "task_id": "vid_c417ed447c",
+  "video_url": "https://example.invalid/fixture.mp4",
+  "task_id": "fixture-task-001",
   "requested_model": "kling-4.0-flash",
   "executed_model": "hailuo-3.0-lite",
   "charged_credits": 26,
