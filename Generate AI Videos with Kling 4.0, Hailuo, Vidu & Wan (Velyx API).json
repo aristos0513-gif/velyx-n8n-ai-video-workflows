@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## 🎬 Unified AI Video Generator (Velyx API)\n\nGenerate cinema-grade AI videos using **Kling 4.0, Hailuo, Vidu, or Wan** through one endpoint with automatic failover and permanent Cloudflare R2 URLs.\n\n### Quick Setup (2 mins)\n1. Get a free test API key at [velyxcloud.com](https://velyxcloud.com/?ref=n8n_template)\n2. Create a **Header Auth** credential in n8n:\n   - **Name:** `Authorization`\n   - **Value:** `Bearer YOUR_VELYX_API_KEY`\n3. Attach the credential to both **Velyx HTTP Request** nodes.\n4. Click **Test workflow** and fill out the popup form!",
+        "content": "## Legacy export — do not execute\n\nThis historical six-node workflow has an unbounded polling loop and does not handle all terminal states. Use the maintained [velyx-ai-video-generator.json](https://github.com/aristos0513-gif/velyx-n8n-ai-video-workflows/blob/main/velyx-ai-video-generator.json) instead.\n\nVideo requests can consume credits; check the current API docs. Never embed credentials or enable HTTP redirects.",
         "height": 372,
         "width": 360
       },
@@ -93,7 +93,14 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({\n  model: $json.Model,\n  prompt: $json.Prompt,\n  aspect_ratio: $json['Aspect Ratio'],\n  duration: 5\n}) }}\n",
-        "options": {}
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "sendCredentialsOnCrossOriginRedirect": false
+        }
       },
       "id": "45f2da00-25c1-44bf-bf29-2c8e18d79df8",
       "name": "Create Video (Velyx)",
@@ -102,13 +109,7 @@
       "position": [
         128,
         48
-      ],
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "vsNKoFnZwVv4zrOI",
-          "name": "Header Auth account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -129,7 +130,14 @@
         "url": "=https://api.velyxcloud.com/v1/videos/generations/{{ $('Create Video (Velyx)').item.json.task_id }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
-        "options": {}
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "sendCredentialsOnCrossOriginRedirect": false
+        }
       },
       "id": "c258b4f9-17f0-4dd3-83ba-003735018d69",
       "name": "Check Status (Velyx)",
@@ -138,13 +146,7 @@
       "position": [
         576,
         48
-      ],
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "vsNKoFnZwVv4zrOI",
-          "name": "Header Auth account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
